@@ -34,11 +34,11 @@ function App() {
   function buy(item, amount = 1) {
     const qty = cart[item.id] || 0
     if (item.max && qty + amount > item.max) {
-      flash('Acabou o estoque dessa futilidade.')
+      flash("That's sold out.")
       return
     }
     if (item.usd * amount > remainingUsd + 1e-9) {
-      flash('O ETH do Tenev não chega pra isso.')
+      flash("Tenev's ETH can't cover that.")
       return
     }
     setCart((current) => ({
@@ -62,9 +62,11 @@ function App() {
   function setQty(item, nextQty) {
     const qty = Math.max(0, Math.floor(Number(nextQty) || 0))
     const capped = item.max ? Math.min(qty, item.max) : qty
-    const affordable = Math.floor((remainingUsd + (cart[item.id] || 0) * item.usd) / item.usd)
+    const affordable = Math.floor(
+      (remainingUsd + (cart[item.id] || 0) * item.usd) / item.usd,
+    )
     const finalQty = Math.min(capped, affordable)
-    if (qty > finalQty) flash('O ETH do Tenev não chega pra isso.')
+    if (qty > finalQty) flash("Tenev's ETH can't cover that.")
     setCart((current) => {
       const copy = { ...current }
       if (finalQty === 0) delete copy[item.id]
@@ -77,69 +79,89 @@ function App() {
     <div className="app">
       <div className="money-fall" aria-hidden="true" />
 
-      <header className="topbar">
-        <a className="brand" href="#topo">
-          <span className="brand-mark">$</span>
-          SpendTheirMoney
-        </a>
+      <div className="fortune-bar">
+        <div className="fortune-copy">
+          <span>Remaining fortune</span>
+          <strong>{formatEth(remainingEth)} ETH</strong>
+          <small>{formatUsd(remainingUsd, true)}</small>
+        </div>
         <a
           className="eth-chip"
-          href="https://coinmarketcap.com/pt-br/currencies/ethereum/"
+          href="https://coinmarketcap.com/currencies/ethereum/"
           target="_blank"
           rel="noreferrer"
         >
           <span className="eth-diamond" />
           <span className="eth-chip-label">ETH</span>
           <span className="eth-chip-price">
-            {eth.price.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+            {eth.price.toLocaleString('en-US', {
+              style: 'currency',
+              currency: 'USD',
+            })}
           </span>
           {eth.updatedAt && (
             <span className={eth.change24h >= 0 ? 'up' : 'down'}>
-              {eth.change24h >= 0 ? '▲' : '▼'} {Math.abs(eth.change24h).toFixed(2)}%
+              {eth.change24h >= 0 ? '▲' : '▼'}{' '}
+              {Math.abs(eth.change24h).toFixed(2)}%
             </span>
           )}
         </a>
-      </header>
-
-      <div className="fortune-bar">
-        <div className="fortune-copy">
-          <span>Restante da fortuna</span>
-          <strong>{formatEth(remainingEth)} ETH</strong>
-          <small>{formatUsd(remainingUsd, true)}</small>
-        </div>
         <div className="fortune-meter" aria-hidden="true">
           <i style={{ width: `${Math.min(100, spentPct)}%` }} />
         </div>
         <button type="button" className="ghost" onClick={() => setCart({})}>
-          Resetar
+          Reset
         </button>
       </div>
 
-      <main id="topo">
+      <main id="top">
         <section className="hero">
           <div className="portrait-wrap">
             <img
               src="/vladimir-tenev.jpg"
-              alt="Vladimir Tenev, CEO da Robinhood"
+              alt="Vladimir Tenev, CEO of Robinhood"
               className="portrait"
             />
             <span className="portrait-cash">$$</span>
           </div>
           <div className="hero-copy">
-            <p className="eyebrow">Gaste a fortuna de</p>
-            <h1>Vladimir Tenev</h1>
+            <p className="eyebrow">Spend the fortune of</p>
+            <div className="title-row">
+              <h1>Vladimir Tenev</h1>
+              <div className="contract-pill" aria-label="Contract address">
+                <span className="contract-label">Contract</span>
+                <span className="contract-slot" />
+                <span className="contract-copy" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+                    <rect
+                      x="5.5"
+                      y="5.5"
+                      width="8"
+                      height="8"
+                      rx="1.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                    <path
+                      d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                  </svg>
+                </span>
+              </div>
+            </div>
             <p className="lede">
-              CEO da Robinhood. <strong>US$ 5,7 bilhões em ETH</strong>. Você decide se
-              vira coxinha, cobertura em Ipanema ou um time de futebol.
+              Robinhood CEO. <strong>$5.7 billion in ETH</strong>.
             </p>
             <ul className="stats">
               <li>
-                <em>Fortuna</em>
+                <em>Total wallet value</em>
                 <b>{formatEth(fortuneEth)} ETH</b>
                 <span>{formatUsd(FORTUNE_USD, true)}</span>
               </li>
               <li>
-                <em>Cotação</em>
+                <em>Live ETH</em>
                 <b>
                   {eth.price.toLocaleString('en-US', {
                     style: 'currency',
@@ -149,23 +171,18 @@ function App() {
                 <span>
                   {eth.source}
                   {eth.updatedAt
-                    ? ` · ${eth.updatedAt.toLocaleTimeString('pt-BR')}`
+                    ? ` · ${eth.updatedAt.toLocaleTimeString('en-US')}`
                     : ''}
                 </span>
               </li>
               <li>
-                <em>Já gasto</em>
+                <em>Spent</em>
                 <b>{formatEth(usdToEth(spentUsd, eth.price))} ETH</b>
-                <span>{spentPct.toFixed(3)}% da fortuna</span>
+                <span>{spentPct.toFixed(3)}% of the pile</span>
               </li>
             </ul>
           </div>
         </section>
-
-        <p className="catalog-kicker">
-          {items.length} futilidades · do pão de queijo ao clube inglês · preços
-          em ETH ao vivo
-        </p>
 
         <section className="grid">
           {items.map((item) => {
@@ -180,7 +197,7 @@ function App() {
                 <div className="visual">
                   <img
                     src={item.image}
-                    alt=""
+                    alt={item.name}
                     onError={(event) => {
                       event.currentTarget.style.opacity = '0'
                     }}
@@ -188,7 +205,7 @@ function App() {
                   <span className="emoji">{item.emoji}</span>
                   {left !== null && (
                     <span className="stock">
-                      {left === 0 ? 'Esgotado' : `${left} disponíveis`}
+                      {left === 0 ? 'Sold out' : `${left} left`}
                     </span>
                   )}
                 </div>
@@ -206,14 +223,14 @@ function App() {
                       disabled={qty === 0}
                       onClick={() => sell(item)}
                     >
-                      Vender
+                      Sell
                     </button>
                     <div className="stepper">
                       <button
                         type="button"
                         disabled={qty === 0}
                         onClick={() => sell(item)}
-                        aria-label={`Remover ${item.name}`}
+                        aria-label={`Remove ${item.name}`}
                       >
                         −
                       </button>
@@ -223,13 +240,13 @@ function App() {
                         max={item.max ?? undefined}
                         value={qty}
                         onChange={(event) => setQty(item, event.target.value)}
-                        aria-label={`Quantidade de ${item.name}`}
+                        aria-label={`Quantity of ${item.name}`}
                       />
                       <button
                         type="button"
                         disabled={!canBuy}
                         onClick={() => buy(item)}
-                        aria-label={`Adicionar ${item.name}`}
+                        aria-label={`Add ${item.name}`}
                       >
                         +
                       </button>
@@ -240,7 +257,7 @@ function App() {
                       disabled={!canBuy}
                       onClick={() => buy(item)}
                     >
-                      Comprar
+                      Buy
                     </button>
                   </div>
                 </div>
@@ -249,14 +266,12 @@ function App() {
           })}
         </section>
 
-        <section className="receipt" id="recibo">
+        <section className="receipt" id="receipt">
           <div className="receipt-head">
-            <h2>Recibo</h2>
-            <p>Tudo debitado da carteira ETH do Tenev.</p>
+            <h2>Receipt</h2>
+            <p>Charged to Tenev&apos;s ETH wallet.</p>
           </div>
-          {purchased.length === 0 ? (
-            <p className="empty">Nada ainda. Começa pela coxinha.</p>
-          ) : (
+          {purchased.length === 0 ? null : (
             <table>
               <tbody>
                 {purchased.map((item) => {
@@ -278,7 +293,7 @@ function App() {
               </tbody>
               <tfoot>
                 <tr>
-                  <td>Total queimado</td>
+                  <td>Torched</td>
                   <td />
                   <td>
                     {formatEth(usdToEth(spentUsd, eth.price))} ETH
@@ -286,7 +301,7 @@ function App() {
                   </td>
                 </tr>
                 <tr>
-                  <td>Sobra</td>
+                  <td>Left</td>
                   <td />
                   <td>
                     {formatEth(remainingEth)} ETH
@@ -301,18 +316,18 @@ function App() {
 
       <footer className="site-footer">
         <p>
-          Cotação ETH via{' '}
+          Live ETH via{' '}
           <a
-            href="https://coinmarketcap.com/pt-br/currencies/ethereum/"
+            href="https://coinmarketcap.com/currencies/ethereum/"
             target="_blank"
             rel="noreferrer"
           >
             CoinMarketCap
           </a>
-          . Fortuna inicial de US$ 5,7 bilhões convertida em ETH em tempo real.
+          . Starting pile: $5.7B, converted in real time.
         </p>
         <p className="credit">
-          Foto de Vladimir Tenev por Pierce Larick,{' '}
+          Portrait of Vladimir Tenev by Pierce Larick,{' '}
           <a
             href="https://commons.wikimedia.org/wiki/File:Portrait_of_Vlad_Tenev.jpg"
             target="_blank"

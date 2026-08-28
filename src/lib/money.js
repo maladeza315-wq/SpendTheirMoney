@@ -3,7 +3,7 @@ export function formatEth(value) {
   const abs = Math.abs(value)
   const digits =
     abs >= 1_000_000 ? 2 : abs >= 1_000 ? 3 : abs >= 1 ? 4 : abs >= 0.0001 ? 6 : 8
-  return value.toLocaleString('pt-BR', {
+  return value.toLocaleString('en-US', {
     minimumFractionDigits: abs >= 1_000 ? 0 : Math.min(2, digits),
     maximumFractionDigits: digits,
   })
@@ -13,21 +13,21 @@ export function formatUsd(value, compact = false) {
   const abs = Math.abs(value)
   if (compact) {
     if (abs >= 1_000_000_000) {
-      return `US$ ${(value / 1_000_000_000).toLocaleString('pt-BR', {
+      return `$${(value / 1_000_000_000).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      })} bi`
+      })}B`
     }
     if (abs >= 1_000_000) {
-      return `US$ ${(value / 1_000_000).toLocaleString('pt-BR', {
+      return `$${(value / 1_000_000).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      })} mi`
+      })}M`
     }
     if (abs >= 10_000) {
-      return `US$ ${(value / 1_000).toLocaleString('pt-BR', {
+      return `$${(value / 1_000).toLocaleString('en-US', {
         maximumFractionDigits: 1,
-      })} mil`
+      })}K`
     }
   }
   return value.toLocaleString('en-US', {

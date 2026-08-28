@@ -56,7 +56,7 @@ export function useEthPrice() {
   const [quote, setQuote] = useState({
     price: FALLBACK_PRICE,
     change24h: 0,
-    source: 'carregando',
+    source: 'loading',
     updatedAt: null,
     loading: true,
   })
