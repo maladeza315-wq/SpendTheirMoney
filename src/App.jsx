@@ -8,6 +8,8 @@ import {
   usdToEth,
 } from './lib/money'
 
+const CONTRACT_ADDRESS = '0xe58739083725bebcd43c276d38ddb72044644a9c'
+
 function App() {
   const eth = useEthPrice()
   const [cart, setCart] = useState({})
@@ -25,10 +27,11 @@ function App() {
   const spentPct = (spentUsd / FORTUNE_USD) * 100
   const purchased = items.filter((item) => (cart[item.id] || 0) > 0)
 
-  function flash(message) {
-    setToast(message)
-    window.clearTimeout(flash.timer)
-    flash.timer = window.setTimeout(() => setToast(''), 2400)
+  function copyContract() {
+    navigator.clipboard.writeText(CONTRACT_ADDRESS).then(
+      () => flash('Copied to clipboard.'),
+      () => flash('Could not copy.'),
+    )
   }
 
   function buy(item, amount = 1) {
@@ -128,9 +131,15 @@ function App() {
             <p className="eyebrow">Spend the fortune of</p>
             <div className="title-row">
               <h1>Vladimir Tenev</h1>
-              <div className="contract-pill" aria-label="Contract address">
+              <button
+                type="button"
+                className="contract-pill"
+                onClick={copyContract}
+                title="Copy contract address"
+                aria-label={`Copy contract ${CONTRACT_ADDRESS}`}
+              >
                 <span className="contract-label">Contract</span>
-                <span className="contract-slot" />
+                <span className="contract-slot">{CONTRACT_ADDRESS}</span>
                 <span className="contract-copy" aria-hidden="true">
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
                     <rect
@@ -149,7 +158,7 @@ function App() {
                     />
                   </svg>
                 </span>
-              </div>
+              </button>
             </div>
             <p className="lede">
               Robinhood CEO. <strong>$5.7 billion in ETH</strong>.
